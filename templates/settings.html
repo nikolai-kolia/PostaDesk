@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Настройки{% endblock %}{% block content %}
+<header class="pagehead"><h1>Настройки</h1><p>Доступ к Firstmail и данные для обычных полей регистрации.</p></header>
+<div class="config"><section class="panel"><div class="section-title"><h2>Подключение Firstmail</h2><span class="badge {{'done' if has_key else ''}}" id="key-state">{{'Ключ сохранён' if has_key else 'Ключ не задан'}}</span></div>
+<form data-endpoint="/api/key" class="rowform"><label>API-ключ<input type="password" name="key" autocomplete="new-password" required placeholder="Введите API-ключ Firstmail"></label><button class="secondary">Сохранить ключ</button><div class="feedback" role="status"></div></form>
+{% if emails %}<form data-endpoint="/api/test-mail" class="rowform"><label>Ящик для проверки<select name="email">{% for e in emails %}<option>{{e}}</option>{% endfor %}</select></label><button class="secondary">Проверить доступ</button><div class="feedback" role="status"></div></form>{% endif %}</section>
+<section class="panel" id="import"><div class="section-title"><h2>Импорт адресов</h2><span class="count">{{emails|length}} в запасе и заявках</span></div><p>Выберите файл заказа с адресами @jadeplasmamail.com и паролями. Перед сохранением проверьте строки.</p>
+<form id="import-form"><label>Файл заказа <input type="file" id="order" required></label>
+<div class="grid3"><label>Разделитель<select id="sep"><option value="auto">Определить автоматически</option><option value="semicolon">Точка с запятой (;)</option><option value="colon">Двоеточие (:)</option><option value="comma">Запятая (,)</option><option value="tab">Табуляция</option><option value="pipe">Вертикальная черта (|)</option></select></label>
+<label>Столбец адреса<input id="email-col" type="number" value="1" min="1" max="64" required></label><label>Столбец пароля<input id="pass-col" type="number" value="2" min="1" max="64" required></label></div>
+<label class="checkbox"><input type="checkbox" id="header-row">Первая строка содержит заголовки</label><button class="secondary">{{icon('upload',16)}}Предпросмотр</button><div class="feedback" role="status"></div></form>
+<div id="preview" hidden><h3>Предпросмотр заказа</h3><p id="preview-count"></p><p id="preview-errors"></p><div class="preview-scroll"><table><thead><tr><th>Строка</th><th>Адрес</th><th>Пароль</th><th>Результат</th></tr></thead><tbody id="preview-rows"></tbody></table></div><button class="primary" id="commit-import">Импортировать распознанные</button></div>
+</section>
+<section class="panel"><h2>Мой профиль</h2><p>Заполните те поля, которые хотите подставлять в Microsoft.</p><form data-endpoint="/api/profile"><div class="grid2">{% for n,l,t in [('first','Имя','text'),('last','Фамилия','text'),('birth','Дата рождения','date'),('country','Страна или регион','text')] %}<label>{{l}}<input type="{{t}}" name="{{n}}" value="{{profile.get(n,'')}}" maxlength="120" {% if n=='country' %}placeholder="Название или код страны"{% endif %}></label>{% endfor %}</div><button class="secondary">Сохранить профиль</button><div class="feedback" role="status"></div></form></section></div>
+{% endblock %}
+

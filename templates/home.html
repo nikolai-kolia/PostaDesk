@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block content %}
+<header class="pagehead"><h1>Обзор</h1><p>Ваши ящики Outlook и резервные адреса Firstmail.</p></header>
+<section class="hero"><div class="hero-body"><div class="provider"><span class="msmark"><i></i><i></i><i></i><i></i></span>Microsoft Outlook</div><h2>Новый почтовый ящик</h2>
+<p>Имя Outlook будет таким же, как у свободного адреса Firstmail. Если Microsoft откажет, вы сможете изменить пару.</p>
+<form data-endpoint="/api/jobs" class="create"><input type="hidden" name="token" value="{{token}}"><button class="primary">{{icon('plus',17)}}Создать почту</button><div class="feedback" role="status"></div></form></div>
+<div class="postal-art" aria-hidden="true"><div class="back-letter"></div><div class="envelope"><div class="flap"></div><div class="stripe"></div><div class="envelope-lines"></div><div class="stamp">@</div></div><div class="postmark"><b>АВИАПОЧТА</b><span>✦</span></div><div class="wave"></div></div></section>
+<div class="stats">{% for val,label,ic,style in [(total-jobs|length,'Свободно Firstmail','stock','blue'),(active,'Заявок в работе','clock','amber'),(done,'Готовых ящиков','check','green')] %}<div class="stat"><div class="stat-icon {{style}}">{{icon(ic,23)}}</div><div><strong>{{val}}</strong><span>{{label}}</span></div></div>{% endfor %}</div>
+<section class="section"><div class="section-title"><h2>Последние заявки</h2><a href="/mailboxes">Все заявки</a></div>
+{% set items=jobs[:5] %}{% include "table.html" %}</section>
+{% endblock %}

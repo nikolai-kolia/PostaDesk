@@ -1,0 +1,4 @@
+<div class="table-wrap">{% if items %}<table><thead><tr><th>Основной адрес</th><th>Резервный адрес</th><th>Статус</th><th>Дата создания</th><th><span class="sr">Действие</span></th></tr></thead><tbody>
+{% for item in items %}<tr><td class="address"><a href="/jobs/{{item.id}}">{{item.actual_outlook or item.outlook}}</a></td><td>{{item.reserve}}</td><td><span class="badge {{item.phase}}">{{labels[item.phase]}}</span></td><td>{{item.created|date_ru}}</td><td>{% if item.phase=='done' %}<button class="link-button" data-action="/api/jobs/{{item.id}}/verify">Открыть Outlook</button>{% else %}<a class="link-button" href="/jobs/{{item.id}}?resume=1">Продолжить</a>{% endif %}</td></tr>{% endfor %}
+</tbody></table>{% else %}<div class="empty">{{icon('inbox',31)}}<h3>Заявок пока нет</h3><p>Здесь появятся созданные вами почтовые ящики.</p><a href="/settings#import">Импортировать Firstmail</a></div>{% endif %}</div>
+

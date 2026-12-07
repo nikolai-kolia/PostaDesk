@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}Заявка Outlook{% endblock %}{% block content %}
+<header class="pagehead"><a href="/mailboxes">Мои почты</a><h1>Заявка Outlook</h1><p>Создана {{j.created|date_ru}}</p></header>
+<div id="job" data-id="{{j.id}}" data-phase="{{j.phase}}" data-blocked="{{j.name_blocked}}" data-password="{{j.pwd_state}}" data-needed="{{j.needed_field or ''}}" data-masked="{{masked}}">
+<section class="panel"><div class="section-title"><h2>Почтовые адреса</h2><span class="badge {{j.phase}}">{{labels[j.phase]}}</span></div>
+<dl class="pair"><div><dt>{{'Подтверждённый Outlook' if j.actual_outlook else 'Предложенный Outlook'}}</dt><dd>{{j.actual_outlook or j.outlook}}</dd></div><div><dt>Резервный Firstmail</dt><dd>{{j.reserve}}</dd></div></dl></section>
+<section class="panel"><h2>Состояние заявки</h2><p id="job-note" class="status-text" role="status">{{j.note}}</p>
+{% if field_label %}<form id="profile-value" data-endpoint="/api/jobs/{{j.id}}/profile-value" class="rowform">
+<input type="hidden" name="field" value="{{j.needed_field}}"><label>{{field_label}}<input name="value" type="{{'date' if j.needed_field=='birth' else 'text'}}" required maxlength="120"></label>
+<button class="primary">Сохранить и продолжить</button><div class="feedback" role="status"></div></form>{% endif %}
+<div class="actions">
+{% if j.phase=='created' %}<button class="primary" data-action="/api/jobs/{{j.id}}/link">Привязать резервную почту</button>{% endif %}
+{% if j.phase=='done' %}<button class="primary" data-action="/api/jobs/{{j.id}}/verify">Открыть Outlook</button>
+{% else %}<button class="{{'secondary' if j.phase=='created' else 'primary'}}" data-action="/api/jobs/{{j.id}}/focus">Продолжить в Microsoft</button>
+<button class="secondary" data-action="/api/jobs/{{j.id}}/check">Я закончил проверку</button>
+{% endif %}</div>
+{% if j.name_blocked %}
+<form id="rename" data-endpoint="/api/jobs/{{j.id}}/rename" class="rowform"><label>Другое имя Outlook с текущим Firstmail<input name="name" required autocomplete="off"></label><button class="secondary">Выбрать имя</button><div class="feedback" role="status"></div></form>
+{% if free %}<form id="reassign" data-endpoint="/api/jobs/{{j.id}}/reassign" class="rowform"><label>Другой свободный Firstmail<select name="reserve">{% for email in free %}<option>{{email}}</option>{% endfor %}</select></label><button class="secondary">Заменить Firstmail</button><div class="feedback" role="status"></div></form><p>Имя Outlook будет взято из выбранного адреса. Прежний Firstmail вернётся в запас.</p>
+{% else %}<p>Других свободных Firstmail пока нет. <a href="/settings#import">Импортировать адреса</a></p>{% endif %}{% endif %}
+<button id="masked" {% if j.note!=masked %}hidden{% endif %} data-action="/api/jobs/{{j.id}}/masked" class="secondary">Сверил новый адрес в списке Microsoft</button>
+{% if j.phase=='signup' %}<details><summary>Проверка адреса и восстановление</summary><p>Если ящик уже создан, откройте его и разверните меню профиля. При прерванной регистрации можно вернуться к выбору того же имени.</p><div class="actions"><button class="secondary" data-action="/api/jobs/{{j.id}}/verify">Проверить адрес Outlook</button><button class="secondary" data-action="/api/jobs/{{j.id}}/restart_signup">Вернуться к регистрации</button></div></details>{% endif %}
+{% if j.phase=='linking' %}<div class="subactions"><a href="https://firstmail.ltd/panel/" target="_blank" rel="noreferrer">Открыть личный кабинет Firstmail</a><button class="link-button" data-action="/api/jobs/{{j.id}}/security">Проверить список способов Microsoft</button></div>{% endif %}</section>
+{% if j.actual_outlook %}<section class="panel"><h2>Пароль Outlook</h2>
+{% if j.pwd_state=='accepted' %}<p>Пароль принят при регистрации и сохранён в хранилище Windows.</p>
+<form id="keepass" class="rowform" data-file="{{j.actual_outlook}}.kdbx"><label>Мастер-пароль для нового файла KeePass<input type="password" name="master" autocomplete="off" required maxlength="4096"></label><button class="secondary">Скачать для KeePass</button><div class="feedback" role="status"></div></form>
+{% elif j.pwd_state=='passwordless' %}<p>Регистрация прошла без пароля.</p>
+{% else %}<p>Принятый пароль этой учётной записи не подтверждён. Экспорт недоступен.</p><button class="secondary" data-action="/api/jobs/{{j.id}}/passwordless">Я создал этот ящик без пароля</button>{% endif %}</section>{% endif %}
+</div>{% endblock %}
+
